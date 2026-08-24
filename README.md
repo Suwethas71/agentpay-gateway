@@ -10,35 +10,35 @@
 
 ```
                             ┌──────────────────────────────────────────────────────────────────┐
-                            │                    AgentPay Gateway (Spring Boot 3.3)              │
-                            │                                                                    │
+                            │                    AgentPay Gateway (Spring Boot 3.3)            │
+                            │                                                                  │
  ┌──────────────┐           │  ┌─────────────┐   ┌──────────────────┐   ┌─────────────────┐    │
- │              │  HTTP     │  │   AP2        │   │  x402 Commerce   │   │  Checkout       │    │
- │  Autonomous  │──────────►│  │  Discovery   │   │  Controller      │   │  Controller     │    │
- │  AI Buyer    │  Requests │  │  Controller  │   │  (402 Negotiate) │   │  (POST /checkout│    │
- │  Agent       │           │  └──────┬───────┘   └────────┬─────────┘   └───────┬─────────┘    │
- │              │◄──────────│         │                    │                     │              │
- └──────────────┘  JSON     │         ▼                    ▼                     ▼              │
-                            │  ┌────────────────────────────────────────────────────────────┐   │
-                            │  │                    SERVICE LAYER                            │   │
-                            │  │                                                            │   │
-                            │  │  ┌──────────────────┐  ┌───────────────────────────────┐  │   │
-                            │  │  │ AgentNegotiation  │  │   AgentCommerceGateService    │  │   │
-                            │  │  │ Service           │  │                               │  │   │
-                            │  │  │ • Evaluate bids   │  │   1. Acquire Redisson Lock    │  │   │
-                            │  │  │ • Floor check     │  │   2. Idempotency Check        │  │   │
-                            │  │  │ • Create orders   │  │   3. Price Attestation (DB)   │  │   │
-                            │  │  └────────┬─────────┘  │   4. Spend Policy Gate        │  │   │
-                            │  │           │            │   5. Razorpay Order Create    │  │   │
-                            │  │           │            │   6. Audit Ledger Write       │  │   │
-                            │  │           │            └───────────┬───────────────────┘  │   │
-                            │  │           │                        │                      │   │
-                            │  │  ┌────────▼────────────────────────▼──────────────────┐  │   │
-                            │  │  │  PriceVerificationService    AuditLedgerService    │  │   │
-                            │  │  │  • DB price lookup           • SHA-256 hash chain  │  │   │
-                            │  │  │  • Stock validation          • Genesis block       │  │   │
-                            │  │  │  • Policy enforcement        • Chain verification  │  │   │
-                            │  │  └───────────┬──────────────────────┬─────────────────┘  │   │
+ │              │  HTTP     │  │   AP2       │   │  x402 Commerce   │   │  Checkout       │    │
+ │  Autonomous  │──────────►│  │  Discovery  │   │  Controller      │   │  Controller     │    │
+ │  AI Buyer    │  Requests │  │  Controller │   │  (402 Negotiate) │   │  (POST /checkout│    │
+ │  Agent       │           │  └──────┬───────┘   └────────┬─────────┘   └───────┬─────────┘   │
+ │              │◄──────────│         │                    │                     │             │
+ └──────────────┘  JSON     │         ▼                    ▼                     ▼             │
+                            │  ┌────────────────────────────────────────────────────────────┐  │
+                            │  │                    SERVICE LAYER                           │  │
+                            │  │                                                            │  │
+                            │  │  ┌──────────────────┐  ┌───────────────────────────────┐   │  │
+                            │  │  │ AgentNegotiation │  │   AgentCommerceGateService    │   │  │
+                            │  │  │ Service          │  │                               │   │  │
+                            │  │  │ • Evaluate bids  │  │   1. Acquire Redisson Lock    │   │  │
+                            │  │  │ • Floor check    │  │   2. Idempotency Check        │   │  │
+                            │  │  │ • Create orders  │  │   3. Price Attestation (DB)   │   │  │
+                            │  │  └────────┬─────────┘  │   4. Spend Policy Gate        │   │  │
+                            │  │           │            │   5. Razorpay Order Create    │   │   │
+                            │  │           │            │   6. Audit Ledger Write       │   │   │
+                            │  │           │            └───────────┬───────────────────┘   │   │
+                            │  │           │                        │                       │   │
+                            │  │  ┌────────▼────────────────────────▼──────────────────┐    │   │
+                            │  │  │  PriceVerificationService    AuditLedgerService    │    │   │
+                            │  │  │  • DB price lookup           • SHA-256 hash chain  │    │   │
+                            │  │  │  • Stock validation          • Genesis block       │    │   │
+                            │  │  │  • Policy enforcement        • Chain verification  │    │   │
+                            │  │  └───────────┬──────────────────────┬─────────────────┘    │   │
                             │  └──────────────┼──────────────────────┼──────────────────────┘   │
                             │                 │                      │                          │
                             └─────────────────┼──────────────────────┼──────────────────────────┘
