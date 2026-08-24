@@ -1,0 +1,273 @@
+{
+  "info": {
+    "name": "AgentPay Gateway Collection",
+    "description": "Verification of AP2, HTTP x402, and AgentPay Gateways.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. AP2 Discovery",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Schema version is present\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.schema_version).to.eql(\"AP2-draft-01\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/.well-known/agent-commerce.json",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            ".well-known",
+            "agent-commerce.json"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. HTTP 402 Challenge",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 402\", function () {",
+              "    pm.response.to.have.status(402);",
+              "});",
+              "pm.test(\"Has X-Payment-Required header\", function () {",
+              "    pm.response.to.have.header(\"X-Payment-Required\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/x402/resource/PROD_API_DATA",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "x402",
+            "resource",
+            "PROD_API_DATA"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. HTTP x402 Negotiate (Accepted)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Outcome is NEGOTIATION_ACCEPTED\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.outcome).to.eql(\"NEGOTIATION_ACCEPTED\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_POSTMAN_TEST\",\n  \"resourceId\": \"PROD_API_DATA\",\n  \"offerAmountPaise\": 42000,\n  \"negotiationId\": \"NEGOTIATION_P1\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/x402/negotiate",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "x402",
+            "negotiate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. HTTP x402 Negotiate (Rejected)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test(\"Outcome is NEGOTIATION_REJECTED\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.outcome).to.eql(\"NEGOTIATION_REJECTED\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_POSTMAN_TEST\",\n  \"resourceId\": \"PROD_API_DATA\",\n  \"offerAmountPaise\": 25000,\n  \"negotiationId\": \"NEGOTIATION_P2\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/x402/negotiate",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "x402",
+            "negotiate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Checkout (Price Conflict)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Error code is PRICE_CONFLICT\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error_code).to.eql(\"PRICE_CONFLICT\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_POSTMAN_TEST\",\n  \"clientOrderId\": \"ORDER_P3\",\n  \"productId\": \"PROD_API_DATA\",\n  \"quantity\": 1,\n  \"claimedAmountPaise\": 25000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/checkout",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "checkout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Audit Chain Verify",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Chain is Intact\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.chainIntact).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/audit/AGENT_POSTMAN_TEST/verify",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "audit",
+            "AGENT_POSTMAN_TEST",
+            "verify"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

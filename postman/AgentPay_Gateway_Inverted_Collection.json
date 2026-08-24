@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "AgentPay Gateway Inverted Collection",
+    "description": "Verification of AP2, HTTP x402 edge cases and opposite scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Checkout (Happy Path)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Has valid razorpayOrderId\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.razorpayOrderId).to.be.a('string');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_INVERTED_TEST\",\n  \"clientOrderId\": \"ORDER_INV_1\",\n  \"productId\": \"PROD_API_DATA\",\n  \"quantity\": 1,\n  \"claimedAmountPaise\": 50000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/checkout",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "checkout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. HTTP x402 Negotiate (Exact Floor Bid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Outcome is NEGOTIATION_ACCEPTED\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.outcome).to.eql(\"NEGOTIATION_ACCEPTED\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_INVERTED_TEST\",\n  \"resourceId\": \"PROD_API_DATA\",\n  \"offerAmountPaise\": 35000,\n  \"negotiationId\": \"NEG_INV_1\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/x402/negotiate",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "x402",
+            "negotiate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. HTTP x402 Negotiate (Over-offer Bid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Outcome is NEGOTIATION_ACCEPTED\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.outcome).to.eql(\"NEGOTIATION_ACCEPTED\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_INVERTED_TEST\",\n  \"resourceId\": \"PROD_API_DATA\",\n  \"offerAmountPaise\": 55000,\n  \"negotiationId\": \"NEG_INV_2\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/x402/negotiate",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "x402",
+            "negotiate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Checkout (Spend Policy Exceeded)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Error code is POLICY_VIOLATION\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error_code).to.eql(\"POLICY_VIOLATION\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agentId\": \"AGENT_INVERTED_TEST\",\n  \"clientOrderId\": \"ORDER_INV_2\",\n  \"productId\": \"PROD_API_DATA\",\n  \"quantity\": 100,\n  \"claimedAmountPaise\": 5000000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/checkout",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "checkout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Missing Resource",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/x402/resource/NON_EXISTENT_ID",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "x402",
+            "resource",
+            "NON_EXISTENT_ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Audit Chain Verify",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Chain is Intact\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.chainIntact).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/agent/audit/AGENT_INVERTED_TEST/verify",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "agent",
+            "audit",
+            "AGENT_INVERTED_TEST",
+            "verify"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
